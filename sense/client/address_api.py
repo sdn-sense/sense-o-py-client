@@ -113,6 +113,11 @@ class AddressApi():
         :param async_req bool
         :param str pool: Pool Name. (required)
         :param str alloc_name: Alloc Name. (required)
+        :param str suggested_range: Optional hint — where in the pool to allocate
+            from first (one address, a range, or a CIDR block, or a comma-separated
+            list of these).  SENSE-O tries this range before falling back to the rest
+            of the pool, so the allocation is not guaranteed to come from it.
+            Must lie within the pool's configured range; omit for no preference.
         :return: allocation result
                  If the method is called asynchronously,
                  returns the request thread.
@@ -154,6 +159,8 @@ class AddressApi():
         else:
             if 'netmask' in kwargs:
                 allocParams['netmask'] = kwargs['netmask']
+        if kwargs.get('suggested_range'):
+            allocParams['suggestedRange'] = kwargs['suggested_range']
         allocRequest['allocate'] = allocParams
 
         if kwargs.get('async_req'):
@@ -178,7 +185,7 @@ class AddressApi():
                  returns the request thread.
         """
 
-        all_params = ['pool', 'scope', 'type', 'name', 'batch', 'netmask']  # noqa: E501
+        all_params = ['pool', 'scope', 'type', 'name', 'batch', 'netmask', 'suggested_range']  # noqa: E501
         all_params.append('async_req')
         all_params.append('_return_http_data_only')
         all_params.append('_preload_content')
